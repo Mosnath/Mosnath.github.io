@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 900 450"
+     role="img"
+     aria-labelledby="title desc">
+
+  <title id="title">VSFS Filesystem Architecture</title>
+  <desc id="desc">Logical layout of a 64-block VSFS disk image.</desc>
+
+  <rect width="900" height="450" rx="12" fill="#f8fafc"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+
+    <text x="450" y="38" text-anchor="middle"
+          font-size="24" font-weight="bold" fill="#0f172a">
+      VSFS Disk Image Architecture
+    </text>
+
+    <text x="450" y="63" text-anchor="middle"
+          font-size="14" fill="#64748b">
+      64 blocks | 1,024 bytes per block | 64 KiB total
+    </text>
+
+    <rect x="40" y="90" width="820" height="48"
+          rx="6" fill="#334155"/>
+    <text x="60" y="120" fill="white" font-size="16"
+          font-weight="bold">Block 0 - Superblock</text>
+    <text x="840" y="120" text-anchor="end"
+          fill="white" font-size="14">Filesystem geometry</text>
+
+    <rect x="40" y="148" width="820" height="48"
+          rx="6" fill="#2563eb"/>
+    <text x="60" y="178" fill="white" font-size="16"
+          font-weight="bold">Block 1 - Inode Bitmap</text>
+    <text x="840" y="178" text-anchor="end"
+          fill="white" font-size="14">Inode allocation</text>
+
+    <rect x="40" y="206" width="820" height="48"
+          rx="6" fill="#0369a1"/>
+    <text x="60" y="236" fill="white" font-size="16"
+          font-weight="bold">Block 2 - Data Bitmap</text>
+    <text x="840" y="236" text-anchor="end"
+          fill="white" font-size="14">Block allocation</text>
+
+    <rect x="40" y="264" width="820" height="48"
+          rx="6" fill="#0f766e"/>
+    <text x="60" y="294" fill="white" font-size="16"
+          font-weight="bold">Blocks 3-6 - Inode Table</text>
+    <text x="840" y="294" text-anchor="end"
+          fill="white" font-size="14">64 inode records</text>
+
+    <rect x="40" y="322" width="820" height="70"
+          rx="6" fill="#475569"/>
+    <text x="60" y="352" fill="white" font-size="16"
+          font-weight="bold">Blocks 7-63 - Data Region</text>
+    <text x="60" y="375" fill="#e2e8f0" font-size="14">
+      File contents, directory entries and indirect pointers
+    </text>
+    <text x="840" y="352" text-anchor="end"
+          fill="white" font-size="14">57 blocks</text>
+
+    <text x="450" y="425" text-anchor="middle"
+          font-size="12" fill="#64748b">
+      Logical representation - not drawn to scale
+    </text>
+
+  </g>
+</svg>

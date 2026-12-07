@@ -2,37 +2,177 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>My AI Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mosnath Kalam's Computer Science and Engineering Portfolio">
+    <title>Mosnath Kalam | Engineering Portfolio</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- Main Title -->
-    <h1>Welcome to My Artificial Intelligence Website</h1>
+<header class="site-header">
+    <nav class="container navigation">
+        <a class="brand" href="index.html">MK.</a>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#projects">Projects</a>
+            <a href="https://github.com/Mosnath">GitHub</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+</header>
 
-   
-    <p>
-        I am fascinated by <strong>Artificial Intelligence</strong> and how it is transforming
-        industries such as healthcare, finance, and education. 
-        AI allows computers to learn from data and make intelligent decisions. 
-        One of the most exciting areas of AI is <strong>machine learning</strong>,
-        which enables systems to improve automatically through experience.
-    </p>
+<main class="container">
 
-   
-    <p>
-        You can learn more about Artificial Intelligence by visiting 
-        <a href="https://en.wikipedia.org/wiki/Artificial_intelligence" target="_blank">
-            this AI overview page
-        </a>.
-    </p>
+    <section class="hero">
+        <p class="eyebrow">COMPUTER SCIENCE & ENGINEERING PORTFOLIO</p>
+        <h1>Mosnath Kalam<span>.</span></h1>
+        <h2>Building software. Understanding systems.</h2>
 
-    <!-- Image Section -->
-   <h2>Artificial Intelligence Image</h2>
+        <p class="intro">
+            I am a Computer Science student at California State
+            University, Sacramento, with interests in software
+            engineering, systems programming, cybersecurity,
+            and computer networking.
+        </p>
 
-<img 
-src="https://cdn-icons-png.flaticon.com/512/4712/4712100.png"
-alt="Artificial Intelligence Image"
-width="300">
+        <div class="actions">
+            <a class="button primary" href="#projects">Explore My Work</a>
+            <a class="button secondary" href="https://github.com/Mosnath">
+                GitHub Profile
+            </a>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <p class="eyebrow">01 / ABOUT ME</p>
+        <h2>Engineering with purpose</h2>
+
+        <p>
+            My academic work focuses on understanding how software
+            operates, communicates, manages resources, and handles
+            unexpected conditions. I enjoy translating technical
+            requirements into practical, testable solutions.
+        </p>
+
+        <div class="skills">
+            <span>C</span>
+            <span>Python</span>
+            <span>Java</span>
+            <span>SQL</span>
+            <span>Linux</span>
+            <span>Git & GitHub</span>
+            <span>Operating Systems</span>
+            <span>Computer Networking</span>
+            <span>Software Engineering</span>
+            <span>Cybersecurity</span>
+        </div>
+    </section>
+
+    <section id="projects" class="section">
+        <p class="eyebrow">02 / SELECTED WORK</p>
+        <h2>Featured Engineering Project</h2>
+
+        <article class="project-card">
+            <p class="eyebrow">CSC 139 / OPERATING SYSTEMS</p>
+
+            <h3>VSFS Inspector</h3>
+
+            <p>
+                A read-only filesystem inspection and corruption
+                detection utility written in C. The program examines
+                binary filesystem images, traverses directory
+                structures, validates metadata, and detects
+                filesystem inconsistencies.
+            </p>
+
+            <div class="metrics">
+                <div>
+                    <strong>8/8</strong>
+                    <small>Expected test outcomes</small>
+                </div>
+                <div>
+                    <strong>0</strong>
+                    <small>Valgrind errors*</small>
+                </div>
+                <div>
+                    <strong>C11</strong>
+                    <small>Implementation</small>
+                </div>
+            </div>
+
+            <p class="note">
+                *Valgrind result applies to the clean-image test.
+            </p>
+
+            <div class="skills">
+                <span>C</span>
+                <span>Linux</span>
+                <span>File Systems</span>
+                <span>Memory Management</span>
+                <span>Valgrind</span>
+            </div>
+
+            <div class="actions">
+                <a class="button primary"
+                   href="projects/vsfs-inspector.html">
+                    Read Engineering Case Study
+                </a>
+
+                <a class="button secondary"
+                   href="https://github.com/Mosnath/vsfs-inspector">
+                    View Source Code
+                </a>
+            </div>
+        </article>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">03 / ACADEMIC FOUNDATION</p>
+        <h2>Relevant Coursework</h2>
+
+        <div class="course-grid">
+            <div>Operating Systems</div>
+            <div>Computer Networking</div>
+            <div>Software Engineering</div>
+            <div>Database Management Systems</div>
+            <div>Computer Architecture</div>
+            <div>Data Structures and Algorithms</div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <p class="eyebrow">04 / CONTACT</p>
+        <h2>Let's connect</h2>
+
+        <p>
+            I am interested in opportunities to apply my technical
+            skills, collaborate with engineering teams, and continue
+            developing practical software solutions.
+        </p>
+
+        <div class="actions">
+            <a class="button primary" href="mailto:mkalam@csus.edu">
+                Email Me
+            </a>
+            <a class="button secondary"
+               href="https://github.com/Mosnath">
+                GitHub
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2026 Mosnath Kalam | Engineering Portfolio</p>
+        <p>
+            <a href="ai-coursework.html">Previous AI Coursework</a>
+            |
+            <a href="fancifymytext.html">JavaScript Coursework</a>
+        </p>
+    </div>
+</footer>
 
 </body>
 </html>

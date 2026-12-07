@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VSFS Inspector engineering case study by Mosnath Kalam">
+    <title>VSFS Inspector | Mosnath Kalam</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <nav class="container navigation">
+        <a class="brand" href="../index.html">MK.</a>
+        <div class="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="../index.html#projects">Projects</a>
+            <a href="https://github.com/Mosnath">GitHub</a>
+            <a href="../index.html#contact">Contact</a>
+        </div>
+    </nav>
+</header>
+
+<main class="container case-study">
+
+    <section class="case-hero">
+        <a class="back-link" href="../index.html#projects">
+            &larr; Back to Portfolio
+        </a>
+
+        <p class="eyebrow">ENGINEERING CASE STUDY / CSC 139</p>
+        <h1>VSFS Inspector<span>.</span></h1>
+
+        <p class="intro">
+            Designing a read-only filesystem inspection utility
+            to identify structural inconsistencies in binary
+            disk images using C.
+        </p>
+
+        <div class="skills">
+            <span>C11</span>
+            <span>Operating Systems</span>
+            <span>Linux</span>
+            <span>GCC</span>
+            <span>Make</span>
+            <span>Valgrind</span>
+        </div>
+
+        <div class="metrics">
+            <div>
+                <strong>8/8</strong>
+                <small>Expected test outcomes</small>
+            </div>
+            <div>
+                <strong>7</strong>
+                <small>Corrupted test images detected</small>
+            </div>
+            <div>
+                <strong>0</strong>
+                <small>Valgrind errors on clean image</small>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a class="button primary"
+               href="https://github.com/Mosnath/vsfs-inspector">
+                View GitHub Repository
+            </a>
+            <a class="button secondary" href="#verification">
+                View Test Results
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">01 / PROBLEM AND SCOPE</p>
+        <h2>Why build a filesystem inspector?</h2>
+
+        <p>
+            Filesystems rely on consistent relationships between
+            metadata, directory entries, inode records, allocation
+            bitmaps and physical data blocks. Corruption in any of
+            these structures can make stored information unreliable.
+        </p>
+
+        <p>
+            The objective of this project was to implement a utility
+            that reads a Very Simple File System (VSFS) image,
+            displays its directory hierarchy and detects structural
+            inconsistencies without modifying the original image.
+        </p>
+
+        <div class="detail-grid">
+            <article class="detail-card">
+                <h3>In scope</h3>
+                <ul>
+                    <li>Binary disk image inspection</li>
+                    <li>Superblock validation</li>
+                    <li>Directory traversal</li>
+                    <li>Inode and bitmap consistency</li>
+                    <li>Direct and indirect block validation</li>
+                    <li>Corruption reporting</li>
+                </ul>
+            </article>
+
+            <article class="detail-card">
+                <h3>Out of scope</h3>
+                <ul>
+                    <li>Automatic filesystem repair</li>
+                    <li>Writing to disk images</li>
+                    <li>Mounting a live filesystem</li>
+                    <li>Support for unrelated filesystem formats</li>
+                    <li>Production-grade data recovery</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">02 / SYSTEM ARCHITECTURE</p>
+        <h2>Understanding the disk layout</h2>
+
+        <p>
+            The supported VSFS format contains 64 blocks of
+            1,024 bytes each, resulting in a 64 KiB disk image.
+            The first seven blocks contain filesystem metadata,
+            while the remaining 57 blocks form the data region.
+        </p>
+
+        <figure class="diagram">
+            <img src="../assets/vsfs-architecture.svg"
+                 alt="VSFS layout showing the superblock, allocation bitmaps, inode table and data region">
+            <figcaption>
+                Figure 1. Logical organization of the VSFS disk image.
+            </figcaption>
+        </figure>
+
+        <p>
+            Each inode supports eight direct block pointers and
+            one indirect block pointer. The indirect block allows
+            larger files to reference additional data blocks.
+        </p>
+
+        <h3>Inspection workflow</h3>
+
+        <p>
+            The inspector separates directory traversal from
+            filesystem-wide consistency checking. This allows
+            directory references and physical block ownership
+            to be evaluated independently.
+        </p>
+
+        <figure class="diagram">
+            <img src="../assets/inspection-flow.svg"
+                 alt="Workflow showing image loading, validation, directory traversal and corruption reporting">
+            <figcaption>
+                Figure 2. Simplified inspection workflow.
+                Early validation failures can terminate processing.
+            </figcaption>
+        </figure>
+
+        <div class="detail-card">
+            <h3>Core implementation components</h3>
+            <ul>
+                <li>
+                    <code>main()</code>: Opens the image, validates
+                    its geometry, loads metadata and coordinates
+                    the inspection.
+                </li>
+                <li>
+                    <code>fs_ctx_t</code>: Maintains filesystem
+                    metadata, reference counts, visited directories,
+                    block ownership and error tracking.
+                </li>
+                <li>
+                    <code>walk_dir()</code>: Traverses directory
+                    entries and tracks inode references.
+                </li>
+                <li>
+                    <code>check_all_inodes_and_blocks()</code>:
+                    Performs filesystem-wide consistency checks.
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">03 / ENGINEERING DECISIONS</p>
+        <h2>Design choices and trade-offs</h2>
+
+        <div class="detail-card">
+            <h3>Read-only inspection</h3>
+            <p>
+                Opening the image in binary read-only mode protects
+                the original filesystem from accidental modification.
+                The trade-off is that the inspector can diagnose
+                corruption but cannot repair it.
+            </p>
+        </div>
+
+        <div class="detail-card">
+            <h3>Two-stage validation</h3>
+            <p>
+                Directory traversal establishes logical references,
+                while a separate inode and block scan checks physical
+                allocation. This requires additional bookkeeping
+                but makes consistency checks easier to reason about.
+            </p>
+        </div>
+
+        <div class="detail-card">
+            <h3>Directory cycle protection</h3>
+            <p>
+                Tracking previously visited directories prevents
+                repeated traversal of cyclic directory structures.
+                The visited-directory array introduces a small
+                memory cost in exchange for safer traversal.
+            </p>
+        </div>
+
+        <div class="detail-card">
+            <h3>Fixed-size filesystem metadata</h3>
+            <p>
+                The known filesystem geometry allows bounded
+                metadata arrays and straightforward indexing.
+                This simplifies implementation but limits the
+                inspector to the supported VSFS format.
+            </p>
+        </div>
+
+        <div class="detail-card">
+            <h3>Strict compiler diagnostics</h3>
+            <p>
+                The project uses C11 with compiler warnings enabled
+                and treats warnings as errors. This improves
+                development-time feedback but does not replace
+                runtime testing.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">04 / EDGE CASE AND DEBUGGING</p>
+        <h2>Distinguishing hard links from corruption</h2>
+
+        <p>
+            An important filesystem edge case is distinguishing
+            legitimate hard links from duplicate physical block
+            ownership.
+        </p>
+
+        <p>
+            Two directory entries can legally reference the same
+            inode. However, two different inodes claiming the
+            same physical data block indicate an inconsistency
+            in this filesystem format.
+        </p>
+
+        <pre><code>/a.txt inode=1 type=FILE size=120 links=2 blocks=[8]
+/docs/a_link.txt inode=1 type=FILE size=120 links=2 blocks=[8]</code></pre>
+
+        <p>
+            In the clean test image, both paths reference inode 1.
+            Counting physical block ownership separately for each
+            directory entry would incorrectly report block 8
+            as duplicated.
+        </p>
+
+        <h3>Implementation approach</h3>
+
+        <p>
+            The inspector counts directory references during
+            traversal and checks physical block ownership during
+            the separate inode scan. This distinguishes multiple
+            names for one inode from conflicting ownership by
+            different inodes.
+        </p>
+
+        <h3>Verification evidence</h3>
+
+        <pre><code>ERROR duplicate_block block=10 first_inode=1 second_inode=3</code></pre>
+
+        <p>
+            The clean image was accepted with its valid hard link,
+            while the duplicate-block test image correctly reported
+            conflicting ownership between inode 1 and inode 3.
+            This verifies the distinction between the two cases.
+        </p>
+
+        <p class="note">
+            This is a verified engineering edge case, rather than
+            a claim that a specific earlier implementation bug
+            was observed.
+        </p>
+    </section>
+
+    <section id="verification" class="section">
+        <p class="eyebrow">05 / VERIFICATION AND TESTING</p>
+        <h2>Testing against eight filesystem images</h2>
+
+        <p>
+            The compiled inspector was executed against all eight
+            course-provided test images. The clean image returned
+            exit code 0, while each corrupted image returned
+            exit code 1.
+        </p>
+
+        <div class="table-wrap">
+            <table class="test-table">
+                <thead>
+                    <tr>
+                        <th>Test image</th>
+                        <th>Observed result</th>
+                        <th>Exit</th>
+                        <th>Outcome</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>clean.img</td>
+                        <td>No corruption reported</td>
+                        <td>0</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                    <tr>
+                        <td>bad_magic.img</td>
+                        <td>Invalid superblock magic</td>
+                        <td>1</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                    <tr>
+                        <td>cycle.img</td>
+                        <td>Directory cycle</td>
+                        <td>1</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                    <tr>
+                        <td>dir_links.img</td>
+                        <td>Dangling entry and link mismatch</td>
+                        <td>1</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                    <tr>
+                        <td>dup_block.img</td>
+                        <td>Duplicate block ownership</td>
+                        <td>1</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                    <tr>
+                        <td>leak_block.img</td>
+                        <td>Leaked allocated block</td>
+                        <td>1</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                    <tr>
+                        <td>orphan.img</td>
+                        <td>Orphan inode and bitmap mismatch</td>
+                        <td>1</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                    <tr>
+                        <td>unmarked_block.img</td>
+                        <td>Referenced block not marked allocated</td>
+                        <td>1</td>
+                        <td class="pass">PASS</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="note">
+            PASS indicates that the observed outcome matched the
+            expected clean or corrupted classification.
+            These are local test results, not an official grade.
+        </p>
+
+        <h3>Memory verification</h3>
+
+        <p>
+            Valgrind was used to examine memory behavior during
+            the clean-image test.
+        </p>
+
+        <div class="metrics">
+            <div>
+                <strong>3</strong>
+                <small>Heap allocations</small>
+            </div>
+            <div>
+                <strong>3</strong>
+                <small>Heap frees</small>
+            </div>
+            <div>
+                <strong>0 B</strong>
+                <small>Memory remaining at exit</small>
+            </div>
+        </div>
+
+        <p>
+            Valgrind reported zero errors and no remaining heap
+            allocations for this execution. This result does not
+            establish memory safety for every possible malformed
+            filesystem image.
+        </p>
+
+        <div class="actions">
+            <a class="button secondary"
+               href="https://github.com/Mosnath/vsfs-inspector/blob/main/docs/test-results.txt">
+                Full Test Results
+            </a>
+            <a class="button secondary"
+               href="https://github.com/Mosnath/vsfs-inspector/blob/main/docs/valgrind-results.txt">
+                Valgrind Report
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">06 / REPRODUCIBILITY</p>
+        <h2>Build and run the inspector</h2>
+
+        <p>
+            The project can be compiled in a Linux environment
+            using GCC and Make.
+        </p>
+
+        <pre><code>git clone https://github.com/Mosnath/vsfs-inspector.git
+cd vsfs-inspector
+make
+./statimg test_imgs/clean.img
+./statimg test_imgs/dup_block.img
+make test-valgrind</code></pre>
+
+        <h3>Sample clean-image output</h3>
+
+        <pre><code>SUPERBLOCK blocks=64 inodes=64 data_start=7 data_blocks=57
+/a.txt inode=1 type=FILE size=120 links=2 blocks=[8]
+/docs inode=2 type=DIR size=128 links=2 blocks=[9]
+/docs/a_link.txt inode=1 type=FILE size=120 links=2 blocks=[8]
+/docs/big.bin inode=3 type=FILE size=10240 links=1 blocks=[10,11,12,13,14,15,16,17,18,19,20] indirect=18
+STATUS clean</code></pre>
+
+        <h3>Exit codes</h3>
+
+        <div class="table-wrap">
+            <table class="test-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Meaning</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>0</td><td>No corruption detected</td></tr>
+                    <tr><td>1</td><td>Filesystem corruption detected</td></tr>
+                    <tr><td>2</td><td>Usage or initial I/O failure</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">07 / LIMITATIONS AND REFLECTION</p>
+        <h2>What I learned and what comes next</h2>
+
+        <p>
+            This project reinforced the importance of validating
+            relationships between filesystem structures rather
+            than examining individual metadata fields in isolation.
+            It also demonstrated how defensive programming,
+            explicit ownership tracking and targeted testing
+            contribute to more reliable systems software.
+        </p>
+
+        <h3>Current limitations</h3>
+        <ul>
+            <li>Supports the specified fixed VSFS geometry.</li>
+            <li>Does not repair corrupted filesystem images.</li>
+            <li>Uses native byte-order assumptions.</li>
+            <li>Directory traversal supports direct directory blocks.</li>
+            <li>Memory verification was limited to the clean-image test.</li>
+            <li>Exhaustive fuzz testing has not been performed.</li>
+        </ul>
+
+        <h3>Potential future improvements</h3>
+        <ul>
+            <li>Automated regression testing in GitHub Actions.</li>
+            <li>Expanded malformed-image and boundary testing.</li>
+            <li>Valgrind testing across all eight images.</li>
+            <li>Structured JSON diagnostic output.</li>
+            <li>More portable binary metadata decoding.</li>
+        </ul>
+    </section>
+
+    <section class="section">
+        <p class="eyebrow">08 / ATTRIBUTION</p>
+        <h2>Academic context</h2>
+
+        <p>
+            Developed by Mosnath Kalam as Project 4 for CSC 139:
+            Operating Systems at California State University,
+            Sacramento.
+        </p>
+
+        <p>
+            The course instructor provided the assignment
+            specification, starter source, filesystem definitions,
+            Makefile and test images. The inspector implementation,
+            project verification and engineering case study are
+            presented as part of my academic engineering portfolio.
+        </p>
+
+        <div class="actions">
+            <a class="button primary"
+               href="https://github.com/Mosnath/vsfs-inspector">
+                Explore Project Repository
+            </a>
+            <a class="button secondary" href="../index.html">
+                Return to Portfolio
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2026 Mosnath Kalam | Engineering Portfolio</p>
+        <a href="../index.html">Portfolio Home</a>
+    </div>
+</footer>
+
+</body>
+</html>

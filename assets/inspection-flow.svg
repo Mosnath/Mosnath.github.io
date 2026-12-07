@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 800 680"
+     role="img"
+     aria-labelledby="title desc">
+
+  <title id="title">VSFS Inspector Execution Workflow</title>
+  <desc id="desc">Program workflow from image loading to validation and reporting.</desc>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10"
+            refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="680" rx="12" fill="#f8fafc"/>
+
+  <g font-family="Arial, Helvetica, sans-serif"
+     text-anchor="middle">
+
+    <text x="400" y="35" font-size="24"
+          font-weight="bold" fill="#0f172a">
+      VSFS Inspector Execution Workflow
+    </text>
+
+    <g fill="#ffffff" stroke="#cbd5e1" stroke-width="2">
+      <rect x="170" y="65" width="460" height="55" rx="8"/>
+      <rect x="170" y="145" width="460" height="55" rx="8"/>
+      <rect x="170" y="225" width="460" height="55" rx="8"/>
+      <rect x="170" y="305" width="460" height="55" rx="8"/>
+      <rect x="170" y="385" width="460" height="55" rx="8"/>
+      <rect x="170" y="465" width="460" height="55" rx="8"/>
+    </g>
+
+    <g fill="#0f172a" font-size="17" font-weight="bold">
+      <text x="400" y="98">Open disk image in read-only mode</text>
+      <text x="400" y="178">Validate superblock and geometry</text>
+      <text x="400" y="258">Load bitmaps and inode table</text>
+      <text x="400" y="338">Traverse directory tree</text>
+      <text x="400" y="418">Validate inodes and block ownership</text>
+      <text x="400" y="498">Report filesystem status</text>
+    </g>
+
+    <g stroke="#64748b" stroke-width="2"
+       marker-end="url(#arrow)" fill="none">
+      <path d="M400 120 V140"/>
+      <path d="M400 200 V220"/>
+      <path d="M400 280 V300"/>
+      <path d="M400 360 V380"/>
+      <path d="M400 440 V460"/>
+      <path d="M400 520 V545 H220 V565"/>
+      <path d="M400 545 H580 V565"/>
+    </g>
+
+    <rect x="70" y="570" width="300" height="65"
+          rx="8" fill="#dcfce7" stroke="#15803d"/>
+
+    <rect x="430" y="570" width="300" height="65"
+          rx="8" fill="#fee2e2" stroke="#dc2626"/>
+
+    <text x="220" y="596" fill="#166534"
+          font-size="18" font-weight="bold">STATUS clean</text>
+    <text x="220" y="618" fill="#166534"
+          font-size="14">Exit code 0</text>
+
+    <text x="580" y="596" fill="#991b1b"
+          font-size="18" font-weight="bold">STATUS corrupt</text>
+    <text x="580" y="618" fill="#991b1b"
+          font-size="14">Exit code 1</text>
+
+    <text x="400" y="660" font-size="12" fill="#64748b">
+      Simplified workflow; usage and initial I/O failures return exit code 2.
+    </text>
+
+  </g>
+</svg>
